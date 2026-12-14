@@ -128,3 +128,8 @@
   - `backup-qadam` веткасына ескі жоба сақталды.
   - `main` веткасына `kursss.git` (`backend/`, `web/`, `worker/`, `keycloak/`, `nginx/`, `docs/`, `docker-compose.yml`) толық көшірілді.
   - `README.md` ішіндегі `git clone` сілтемесі `https://github.com/rausanalmat209-pixel/kurs.git` мекенжайына жаңартылды, `.gitignore` ішінде `.operator-notes.md` сақталды.
+
+## Жазба #21 — Жобаны жаңа GitHub репозиториіне (`rausanalmat209-pixel/course.git`) жүктеу
+- **Промпт:** `https://github.com/rausanalmat209-pixel/course.git`
+- **Шешім:** Пайдаланушының сұрауымен `main` веткасы (`kursss` / EduPlatform жобасы) жаңа `course.git` репозиториіне `push` жасалады.
+- **Нәтиже:** `course` remote қосылып, `main` веткасы `https://github.com/rausanalmat209-pixel/course.git` репозиториіне жүктелді.
