@@ -1,4 +1,7 @@
-from app.models.entities import GameResultModel, UserModel
-from app.models.university import UniversityModel
+from app.models.ai_job import AIJob
+from app.models.attempt import Attempt
+from app.models.question import Question
+from app.models.quiz import Quiz
+from app.models.user import User
 
-__all__ = ["UserModel", "GameResultModel", "UniversityModel"]
+__all__ = ["AIJob", "Attempt", "Question", "Quiz", "User"]

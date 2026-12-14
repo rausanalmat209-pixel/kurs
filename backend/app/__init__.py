@@ -1,2 +1,2 @@
-"""Қадам (Проект-тест) Backend пакеті."""
+# FastAPI Application Root
 

@@ -70,3 +70,61 @@
 - **Промпт:** «[rausanalmat209-pixel/kurs](https://github.com/rausanalmat209-pixel/kurs) проект скинь сюда»
 - **Шешім:** Пайдаланушының тікелей бұйрығымен өзгерістер коммитке қосылып, қашықтағы репозиторийге жіберіледі.
 - **Нәтиже:** GitHub қашықтағы сілтемесі `https://github.com/rausanalmat209-pixel/kurs.git` орнатылып, проект push жасалды.
+
+## Жазба #13 — Keycloak realm конфигурациясын (keycloak/realm-quizai.json) құру
+- **Промпт:** Keycloak realm конфигурациясының қысқартылған және қате конспектісі беріліп, оны дұрыс JSON форматында құру ұсынылды.
+- **Шешім:** Пайдаланушыға түзетілген жоспар ұсынылып, рұқсат алынды («иа»).
+- **Нәтиже:** `keycloak/realm-quizai.json` файлы жасалды:
+  - `realm: "quizai"`, `registrationAllowed: true`, `accessTokenLifespan: 300`
+  - Рөлдер: `student`, `teacher`, `admin`, әдепкі composite рөлі: `default-roles-quizai` -> `student`
+  - Клиент: `quizai-web` (`publicClient`, `pkce.code.challenge.method: "S256"`, `oidc-audience-mapper` арқылы `quizai-api` аудиториясы)
+  - Жергілікті қолданушылар: `student@demo.kz`, `teacher@demo.kz`, `admin@demo.kz`
+
+## Жазба #14 — Жергілікті LLM клиенті мен Health тексеруді қосу
+- **Промпт:** `config.py` (llm_provider, llm_base_url, llm_model, llm_timeout_seconds), `.env.example`, `app/llm/client.py` (`LLMError`, `LLMClient` Protocol, `OllamaClient.generate_json` POST /api/chat temperature 0.2 format timeout, status up/model-missing/down, `FakeLLMClient`, `get_llm_client()`), `health.py` (`services: {"llm": status}`). Жаңа кітапхана қоспау. Алдымен жоспар ұсынылып, рұқсат алынды.
+- **Шешім:** Пайдаланушы жоспарды бекітіп, рұқсат берді («иа»).
+- **Нәтиже:**
+  - `backend/app/core/config.py` ішінде `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_TIMEOUT_SECONDS` және қасиеттері қосылды.
+  - `.env.example` құпиясыз жаңа LLM айнымалыларымен толықтырылды.
+  - `backend/app/llm/client.py` іске асырылды (`LLMError`, `LLMClient`, `OllamaClient`, `FakeLLMClient`, `get_llm_client`).
+  - `backend/app/routers/health.py` роутері жасалып, `GET /health` жауабында `services: {"llm": ...}` қайтарылатын болды, `main.py`-ге қосылды.
+
+## Жазба #15 — Шекаралық мәндер тесттерін (backend/tests/test_boundaries.py) құру
+- **Промпт:** `backend/tests/test_boundaries.py` файлын `@pytest.mark.parametrize` арқылы жазу (шекарадан тыс -> `422` және `detail[0].loc[-1]`, шекараның өзі -> `200`, анық `ids`, нақты LLM/Keycloak шақырмау, кодты тестке бейімдемеу). Алдымен жоспар көрсетіліп, рұқсат алынды.
+- **Шешім:** Жоспарда `docs/ai-feature-spec.md`, `docs/api.md`, `backend/tests/conftest.py` және auth-қорғалған endpoint-тер жобада әлі жоқ екені ескертілді; пайдаланушы рұқсат берген соң («иа») қолда бар схемалар мен endpoint-тер бойынша шекаралық тесттер жазылды.
+- **Нәтиже:** `backend/tests/test_boundaries.py` файлында `POST /api/v1/game/submit` (`GameSubmitRequest`) және `UniversityCreate` / `UniversityUpdate` схемаларының шекаралық мәндеріне арналған `@pytest.mark.parametrize` тесттері жасалды. Қолданба коды өзгертілген жоқ.
+
+## Жазба #16 — Next.js клиент негізін (web/lib/auth.ts, web/lib/api.ts, web/next.config.ts) құру
+- **Промпт:** `web/` клиентінің негізін жасау: `lib/auth.ts` (`keycloak-js`, `pkceMethod: "S256"`, `GET /api/auth/config` баптауы, токен тек жадта, әр сұраныс алдында `updateToken(30)`), `lib/api.ts` (`request()`: Bearer, JSON, `!res.ok` -> status + detail қатесі, `/api/...` салыстырмалы жолдары), `next.config.ts` (`rewrites` -> FastAPI), жеке логин формасынсыз және кодта бекітілген адрестер мен құпияларсыз. Алдымен жоспар көрсетіліп, рұқсат алынды.
+- **Шешім:** Пайдаланушы жоспарды бекітті («да»).
+- **Нәтиже:**
+  - `web/package.json` ішіне `keycloak-js` орнатылды.
+  - `web/lib/auth.ts`, `web/lib/api.ts` және `web/next.config.ts` файлдары жасалды.
+  - `.env.example` файлына `BACKEND_URL` үлгісі қосылды.
+
+## Жазба #17 — Docker Compose, Nginx, Web Dockerfile және Alembic конфигурациясы
+- **Промпт:** `docker-compose.yml` (`db`, `migrate`, `api`, `keycloak`, `web`, `nginx`), `nginx/default.conf`, `web/Dockerfile`, `backend/Dockerfile`, `web/next.config.ts` (`standalone`), `.env.example` (`<placeholder>`), `README.md` жазу. Құпия мәндерсіз (`${...}`), `:latest` тегінсіз, `db` тек `127.0.0.1`, `api` мен `keycloak` сыртқа жабық, `nginx` жалғыз ашық порт `${HTTP_PORT}`. Алдымен жоспар көрсетіліп, рұқсат алынды.
+- **Шешім:** Пайдаланушы жоспарды бекітті («иа»). `.env` файлы оқылған жоқ.
+- **Нәтиже:**
+  - `backend/Dockerfile`, `backend/alembic.ini`, `backend/alembic/env.py` және `0001_initial_tables.py` миграциясы жасалды; `health.py` ішіне `/api/health` қосылды.
+  - `web/next.config.ts` ішінде `output: "standalone"` қосылды, `web/Dockerfile` multi-stage build ретінде жасалды.
+  - `nginx/default.conf` (`/api/`, `/auth/`, `/`) және `docker-compose.yml` 6 сервиспен бапталды.
+  - `.env.example` және `README.md` жаңартылды.
+
+## Жазба #18 — README.md файлына Docker Compose командаларының анықтамалығын қосу
+- **Промпт:** Docker Compose басқару командаларының тізімі (`up --build -d`, `ps -a`, `logs -f`, `exec db psql`, `down`, `down -v`) беріліп, рұқсат сұрамай орындамау ескертілді.
+- **Шешім:** Жоспар ұсынылып, пайдаланушыдан рұқсат алынды («иа»).
+- **Нәтиже:** `README.md` файлына түзетілген Docker Compose командаларының анықтамалық кестесі қосылды.
+
+## Жазба #19 — README.md басына «Жылдам бастау» бөлімін қосу
+- **Промпт:** `README.md` басындағы Docker бөлімін Python, Node, PostgreSQL жоқ компьютерге арналған «Жылдам бастау» бөлімімен алмастыру (талаптар, 3 команда, адрестер, демо кіру құпиясөзсіз — «оқытушыдан», `LLM_PROVIDER=fake`, `down` және `⚠️ down -v`). `.env`-ті оқымау, алдымен жоспар көрсету.
+- **Шешім:** Жоспар ұсынылып, пайдаланушыдан рұқсат алынды («иа»). `.env` файлы оқылған жоқ.
+- **Нәтиже:** `README.md` файлы «Жылдам бастау» бөлімімен жаңартылды, демо пайдаланушылар құпиясөзінсіз көрсетілді.
+
+## Жазба #20 — `mansur0xx/kursss.git` (EduPlatform / QuizAI) жобасын көшіру және GitHub-қа жүктеу
+- **Промпт:** `https://github.com/mansur0xx/kursss.git` репозиторийін алып, тексеріп, пайдаланушының GitHub репозиторийіне (`rausanalmat209-pixel/kurs.git`) салу.
+- **Шешім:** Алдымен бұрынғы локалды жұмыстар `backup-qadam` веткасына сақталып, GitHub-қа жіберілді. Содан кейін жоспар бекітіліп («иа»), `kursss.git` жобасы `main` веткасына көшірілді.
+- **Нәтиже:**
+  - `backup-qadam` веткасына ескі жоба сақталды.
+  - `main` веткасына `kursss.git` (`backend/`, `web/`, `worker/`, `keycloak/`, `nginx/`, `docs/`, `docker-compose.yml`) толық көшірілді.
+  - `README.md` ішіндегі `git clone` сілтемесі `https://github.com/rausanalmat209-pixel/kurs.git` мекенжайына жаңартылды, `.gitignore` ішінде `.operator-notes.md` сақталды.

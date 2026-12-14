@@ -1,21 +1,21 @@
 [project]
-name = "qadam-backend"
-version = "0.1.0"
-description = "Қадам ойыны backend-і (AI-Driven Development курсы, 4-сабақ)"
+name = "edu-platform-backend"
+version = "1.0.0"
+description = "FastAPI backend for Education Platform"
 requires-python = ">=3.11"
 
 [tool.ruff]
-line-length = 100
+line-length = 140
 target-version = "py311"
-src = ["app", "tests"]
 
 [tool.ruff.lint]
-select = [
-    "E",   # pycodestyle errors
-    "W",   # pycodestyle warnings
-    "F",   # pyflakes
-    "I",   # isort
-    "B",   # flake8-bugbear
-    "UP",  # pyupgrade
-]
-ignore = ["E501"]  # ұзын жолдарды line-length арқылы басқарамыз
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
